@@ -1,0 +1,41 @@
+<nav class="navbar navbar-dark bg-primary">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+    <a class="navbar-brand mb-0" routerLink="/dashboard">Lab 5</a>
+    <ul class="navbar-nav flex-row flex-wrap align-items-center gap-2 gap-sm-3 mb-0">
+      @if (auth.isAuthenticated()) {
+        <li class="nav-item">
+          <a class="nav-link px-2" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-2" routerLink="/courses" routerLinkActive="active">Courses</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-2" routerLink="/departments" routerLinkActive="active">Departments</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-2" routerLink="/students" routerLinkActive="active">Students</a>
+        </li>
+        <li class="nav-item">
+          <button
+            type="button"
+            class="btn btn-outline-light btn-sm"
+            (click)="auth.logout()"
+          >
+            Sign out
+          </button>
+        </li>
+      } @else {
+        <li class="nav-item">
+          <a class="nav-link px-2" routerLink="/login" routerLinkActive="active">Login</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-2" routerLink="/register" routerLinkActive="active">Register</a>
+        </li>
+      }
+    </ul>
+  </div>
+</nav>
+
+<main class="min-vh-100 bg-light">
+  <router-outlet />
+</main>

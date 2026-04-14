@@ -1,0 +1,78 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+      <app-auth-card
+        title="Sign in"
+        footerLabel="Need an account? Register"
+        [showFooterLink]="true"
+        (secondaryNavigate)="onSecondary()"
+      >
+        @if (registeredNotice()) {
+          <div class="alert alert-success" role="status">Registration successful. Please sign in.</div>
+        }
+        @if (errorMessages().length) {
+          <div class="alert alert-danger" role="alert">
+            <div class="fw-semibold mb-1">Could not sign in</div>
+            <ul class="mb-0 ps-3 small">
+              @for (msg of errorMessages(); track $index) {
+                <li>{{ msg }}</li>
+              }
+            </ul>
+          </div>
+        }
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="login-email">Email</label>
+            <input
+              id="login-email"
+              type="email"
+              class="form-control"
+              formControlName="email"
+              appAutofocus
+              autocomplete="username"
+              [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid"
+            />
+            @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+              <div class="invalid-feedback d-block">Email is required.</div>
+            }
+            @if (form.controls.email.touched && form.controls.email.hasError('email')) {
+              <div class="invalid-feedback d-block">Enter a valid email.</div>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="login-password">Password</label>
+            <input
+              id="login-password"
+              type="password"
+              class="form-control"
+              formControlName="password"
+              autocomplete="current-password"
+              [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid"
+            />
+            @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+              <div class="invalid-feedback d-block">Password is required.</div>
+            }
+            @if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
+              <div class="invalid-feedback d-block">At least 6 characters.</div>
+            }
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary" [disabled]="loading()">
+              @if (loading()) {
+                <span
+                  class="spinner-border spinner-border-sm me-2"
+                  role="status"
+                  aria-hidden="true"
+                ></span>
+              }
+              Sign in
+            </button>
+          </div>
+        </form>
+      </app-auth-card>
+      <p class="text-center text-muted small mt-3 mb-0">
+        <a routerLink="/register" class="link-secondary">Register</a>
+      </p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,68 @@
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="'add-crs-title-' + dept().deptId"
+  (click)="dismiss()"
+>
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5 mb-0" [id]="'add-crs-title-' + dept().deptId">
+          Add courses — {{ dept().deptName }}
+        </h2>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close"
+          [disabled]="busy()"
+          (click)="dismiss()"
+        ></button>
+      </div>
+      <div class="modal-body">
+        @if (errorMessages().length) {
+          <div class="alert alert-danger py-2 small" role="alert">
+            <ul class="mb-0 ps-3">
+              @for (msg of errorMessages(); track $index) {
+                <li>{{ msg }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @if (loading()) {
+          <p class="text-muted mb-0">Loading courses…</p>
+        } @else {
+          <label class="form-label small" [attr.for]="'add-crs-select-' + dept().deptId">
+            Select courses (Ctrl/Cmd + click for multiple)
+          </label>
+          <select
+            [id]="'add-crs-select-' + dept().deptId"
+            class="form-select form-select-sm dept-multi-select"
+            multiple
+            size="10"
+            [formControl]="selectedIds"
+          >
+            @for (c of courses(); track c.crsId) {
+              <option [ngValue]="c.crsId">{{ c.crsName }} (#{{ c.crsId }})</option>
+            }
+          </select>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="busy()" (click)="dismiss()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          [disabled]="busy() || loading()"
+          (click)="submit()"
+        >
+          Add to department
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"></div>

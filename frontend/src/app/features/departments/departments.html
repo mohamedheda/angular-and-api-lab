@@ -1,0 +1,284 @@
+<div class="container py-4 data-list-page">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Departments</h1>
+    <button type="button" class="btn btn-primary" (click)="openCreate()">Create new</button>
+  </div>
+
+  @if (errorMessages().length) {
+    <div class="alert alert-danger" role="alert">
+      <ul class="mb-0 ps-3 small">
+        @for (msg of errorMessages(); track $index) {
+          <li>{{ msg }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="text-muted">Loading departments…</p>
+  } @else {
+    <div class="card border-0 shadow-sm mb-4 data-table-card">
+      <div class="card-header bg-white py-2 fw-semibold small text-uppercase text-secondary">
+        All departments
+      </div>
+      <div class="card-body p-0">
+        @if (departments().length) {
+          <div class="table-responsive">
+            <table class="table table-striped table-hover table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Location</th>
+                  <th scope="col">Students</th>
+                  <th scope="col" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of departments(); track d.deptId) {
+                  <tr>
+                    <td>{{ d.deptId }}</td>
+                    <td>{{ d.deptName }}</td>
+                    <td>{{ d.deptLocation }}</td>
+                    <td>{{ d.studentCount ?? '—' }}</td>
+                    <td class="text-end table-actions">
+                      <div class="d-flex flex-wrap justify-content-end gap-1">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Department actions">
+                          <button
+                            type="button"
+                            class="btn btn-outline-primary"
+                            (click)="viewDepartment(d.deptId)"
+                          >
+                            View
+                          </button>
+                          <button type="button" class="btn btn-outline-secondary" (click)="startEdit(d)">
+                            Edit
+                          </button>
+                          <button type="button" class="btn btn-outline-danger" (click)="deleteDepartment(d)">
+                            Delete
+                          </button>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Department courses">
+                          <button
+                            type="button"
+                            class="btn btn-outline-success"
+                            title="Add courses to this department"
+                            (click)="openAddCoursesModal(d)"
+                          >
+                            Add courses
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            title="Remove courses from this department"
+                            (click)="openRemoveCoursesModal(d)"
+                          >
+                            Remove courses
+                          </button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="p-4 text-center text-muted">
+            No departments yet. Click <strong>Create new</strong> to add one.
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (showCreate()) {
+    <div class="card border-0 shadow-sm mb-4 border-primary">
+      <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">New department</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelCreate()">Cancel</button>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="createForm" (ngSubmit)="submitCreate()" class="row g-3" novalidate>
+          <div class="col-md-3">
+            <label class="form-label" for="cd-deptid">Department ID</label>
+            <input id="cd-deptid" type="number" class="form-control form-control-sm" formControlName="deptId" />
+          </div>
+          <div class="col-md-9">
+            <label class="form-label" for="cd-name">Name</label>
+            <input id="cd-name" type="text" class="form-control form-control-sm" formControlName="deptName" />
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="cd-desc">Description</label>
+            <textarea id="cd-desc" class="form-control form-control-sm" rows="2" formControlName="deptDesc"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="cd-loc">Location</label>
+            <input id="cd-loc" type="text" class="form-control form-control-sm" formControlName="deptLocation" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="cd-mgr">Manager (optional)</label>
+            <input id="cd-mgr" type="text" class="form-control form-control-sm" formControlName="deptManager" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="cd-hire">Manager hire date (optional)</label>
+            <input id="cd-hire" type="text" class="form-control form-control-sm" formControlName="managerHiredate" />
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (editingId() !== null) {
+    <div class="card border-0 shadow-sm mb-4 border-primary">
+      <div class="card-header bg-white py-2 fw-semibold">Edit department #{{ editingId() }}</div>
+      <div class="card-body">
+        <form [formGroup]="editForm" (ngSubmit)="submitEdit()" class="row g-3" novalidate>
+          <div class="col-md-3">
+            <label class="form-label" for="ed-deptid">Department ID</label>
+            <input id="ed-deptid" type="number" class="form-control form-control-sm" formControlName="deptId" />
+          </div>
+          <div class="col-md-9">
+            <label class="form-label" for="ed-name">Name</label>
+            <input id="ed-name" type="text" class="form-control form-control-sm" formControlName="deptName" />
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="ed-desc">Description</label>
+            <textarea id="ed-desc" class="form-control form-control-sm" rows="2" formControlName="deptDesc"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ed-loc">Location</label>
+            <input id="ed-loc" type="text" class="form-control form-control-sm" formControlName="deptLocation" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="ed-mgr">Manager (optional)</label>
+            <input id="ed-mgr" type="text" class="form-control form-control-sm" formControlName="deptManager" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="ed-hire">Manager hire date (optional)</label>
+            <input id="ed-hire" type="text" class="form-control form-control-sm" formControlName="managerHiredate" />
+          </div>
+          <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">Save</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelEdit()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (viewingId() !== null) {
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Department detail</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearView()">Close</button>
+      </div>
+      <div class="card-body">
+        @if (detailLoading()) {
+          <p class="text-muted mb-0">Loading…</p>
+        } @else if (detail(); as x) {
+          <h2 class="h5">{{ x.deptName }}</h2>
+          <p class="text-muted small">{{ x.deptDesc }}</p>
+          <dl class="row small mb-4">
+            <dt class="col-sm-3">ID</dt>
+            <dd class="col-sm-9">{{ x.deptId }}</dd>
+            <dt class="col-sm-3">Location</dt>
+            <dd class="col-sm-9">{{ x.deptLocation }}</dd>
+            @if (x.studentCount !== undefined) {
+              <dt class="col-sm-3">Students</dt>
+              <dd class="col-sm-9">{{ x.studentCount }}</dd>
+            }
+          </dl>
+
+          <p class="text-muted small mb-3">
+            Use <strong>Add courses</strong> / <strong>Remove courses</strong> in the table above to link courses to this
+            department.
+          </p>
+
+          <h3 class="h6 text-uppercase text-secondary mb-3">Students</h3>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small" for="add-std">Add students to this department</label>
+              <select
+                id="add-std"
+                class="form-select form-select-sm dept-multi-select"
+                multiple
+                size="8"
+                [formControl]="addStudentIds"
+              >
+                @for (s of studentsForAdd(); track s.stId) {
+                  <option [ngValue]="s.stId">
+                    {{ s.stFname }} {{ s.stLname }} (#{{ s.stId }})
+                  </option>
+                }
+              </select>
+              @if (!studentsForAdd().length) {
+                <p class="form-text small text-muted mb-2">No students available to add (or all are already here).</p>
+              } @else {
+                <p class="form-text small mb-2">Students not in this department. Use Ctrl/Cmd + click for multiple.</p>
+              }
+              <button type="button" class="btn btn-primary btn-sm" [disabled]="busy()" (click)="addStudentsToViewed()">
+                Add selected students
+              </button>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small" for="rm-std">Remove students from this department</label>
+              <select
+                id="rm-std"
+                class="form-select form-select-sm dept-multi-select"
+                multiple
+                size="8"
+                [formControl]="removeStudentIds"
+              >
+                @for (s of studentsForRemove(); track s.stId) {
+                  <option [ngValue]="s.stId">
+                    {{ s.stFname }} {{ s.stLname }} (#{{ s.stId }})
+                  </option>
+                }
+              </select>
+              @if (!studentsForRemove().length) {
+                <p class="form-text small text-muted mb-2">No students currently assigned to this department.</p>
+              } @else {
+                <p class="form-text small mb-2">Students assigned here. Use Ctrl/Cmd + click for multiple.</p>
+              }
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                [disabled]="busy()"
+                (click)="removeStudentsFromViewed()"
+              >
+                Remove selected students
+              </button>
+            </div>
+          </div>
+          <p class="text-muted small mt-3 mb-0">
+            Student endpoints: <code>POST /api/Department/&#123;id&#125;/students/add</code> and
+            <code>.../students/remove</code> with body <code>&#123; stIds: number[] &#125;</code>. Adjust your API if
+            routes differ.
+          </p>
+        } @else {
+          <p class="text-muted mb-0">Could not load department.</p>
+        }
+      </div>
+    </div>
+  }
+
+  @if (addCoursesDept(); as dept) {
+    <app-department-add-courses-modal
+      [dept]="dept"
+      (saved)="onDepartmentCoursesSaved()"
+      (closed)="onAddCoursesModalClosed()"
+    />
+  }
+
+  @if (removeCoursesDept(); as dept) {
+    <app-department-remove-courses-modal
+      [dept]="dept"
+      (saved)="onDepartmentCoursesSaved()"
+      (closed)="onRemoveCoursesModalClosed()"
+    />
+  }
+</div>

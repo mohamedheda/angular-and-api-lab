@@ -1,0 +1,105 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <app-auth-card
+        title="Create account"
+        footerLabel="Already have an account? Sign in"
+        [showFooterLink]="true"
+        (secondaryNavigate)="onSecondary()"
+      >
+        @if (errorMessages().length) {
+          <div class="alert alert-danger" role="alert">
+            <div class="fw-semibold mb-1">Please fix the following</div>
+            <ul class="mb-0 ps-3 small">
+              @for (msg of errorMessages(); track $index) {
+                <li>{{ msg }}</li>
+              }
+            </ul>
+          </div>
+        }
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="reg-fname">First name</label>
+              <input
+                id="reg-fname"
+                type="text"
+                class="form-control"
+                formControlName="stFName"
+                appAutofocus
+                autocomplete="given-name"
+                [class.is-invalid]="form.controls.stFName.touched && form.controls.stFName.invalid"
+              />
+              @if (form.controls.stFName.touched && form.controls.stFName.hasError('required')) {
+                <div class="invalid-feedback d-block">First name is required.</div>
+              }
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="reg-lname">Last name</label>
+              <input
+                id="reg-lname"
+                type="text"
+                class="form-control"
+                formControlName="stLName"
+                autocomplete="family-name"
+                [class.is-invalid]="form.controls.stLName.touched && form.controls.stLName.invalid"
+              />
+              @if (form.controls.stLName.touched && form.controls.stLName.hasError('required')) {
+                <div class="invalid-feedback d-block">Last name is required.</div>
+              }
+            </div>
+          </div>
+          <div class="mb-3 mt-2">
+            <label class="form-label" for="reg-email">Email</label>
+            <input
+              id="reg-email"
+              type="email"
+              class="form-control"
+              formControlName="email"
+              autocomplete="email"
+              [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid"
+            />
+            @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+              <div class="invalid-feedback d-block">Email is required.</div>
+            }
+            @if (form.controls.email.touched && form.controls.email.hasError('email')) {
+              <div class="invalid-feedback d-block">Enter a valid email.</div>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="reg-password">Password</label>
+            <input
+              id="reg-password"
+              type="password"
+              class="form-control"
+              formControlName="password"
+              autocomplete="new-password"
+              [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid"
+            />
+            @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+              <div class="invalid-feedback d-block">Password is required.</div>
+            }
+            @if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
+              <div class="invalid-feedback d-block">At least 6 characters.</div>
+            }
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary" [disabled]="loading()">
+              @if (loading()) {
+                <span
+                  class="spinner-border spinner-border-sm me-2"
+                  role="status"
+                  aria-hidden="true"
+                ></span>
+              }
+              Register
+            </button>
+          </div>
+        </form>
+      </app-auth-card>
+      <p class="text-center text-muted small mt-3 mb-0">
+        <a routerLink="/login" class="link-secondary">Back to sign in</a>
+      </p>
+    </div>
+  </div>
+</div>

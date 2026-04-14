@@ -1,0 +1,175 @@
+<div class="container py-4 admin-dashboard">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Admin dashboard</h1>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadAll()" [disabled]="loading() || busy()">
+      Refresh data
+    </button>
+  </div>
+  <p class="text-muted small mb-4">
+    Assign or remove courses for a department, or enroll / unenroll a student in courses. Use
+    <kbd class="small">Ctrl</kbd>/<kbd class="small">Cmd</kbd> + click for multiple selections.
+  </p>
+
+  @if (statusMessage()) {
+    <div class="alert alert-success py-2 small" role="status">{{ statusMessage() }}</div>
+  }
+
+  @if (errorMessages().length) {
+    <div class="alert alert-danger" role="alert">
+      <ul class="mb-0 ps-3 small">
+        @for (msg of errorMessages(); track $index) {
+          <li>{{ msg }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="text-muted">Loading departments, courses, and students…</p>
+  } @else {
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white py-2 fw-semibold small text-uppercase text-secondary">
+            Department ↔ courses
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label" for="dash-dept">Department</label>
+              <select id="dash-dept" class="form-select form-select-sm" [formControl]="deptId">
+                <option [ngValue]="null">Choose a department…</option>
+                @for (d of departments(); track d.deptId) {
+                  <option [ngValue]="d.deptId">{{ d.deptName }} (#{{ d.deptId }})</option>
+                }
+              </select>
+            </div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label small" for="dash-dept-add-crs">Add courses to department</label>
+                <select
+                  id="dash-dept-add-crs"
+                  class="form-select form-select-sm dept-multi-select"
+                  multiple
+                  size="6"
+                  [formControl]="deptAddCourseIds"
+                >
+                  @for (c of allCourses(); track c.crsId) {
+                    <option [ngValue]="c.crsId">{{ c.crsName }} (#{{ c.crsId }})</option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm mt-2"
+                  [disabled]="busy()"
+                  (click)="applyDeptAddCourses()"
+                >
+                  Add selected courses
+                </button>
+              </div>
+              <div class="col-12">
+                <label class="form-label small" for="dash-dept-rm-crs">Remove courses from department</label>
+                @if (deptId.value == null) {
+                  <p class="form-text small text-muted mb-2">Select a department to see linked courses.</p>
+                } @else if (deptCoursesLoading()) {
+                  <p class="text-muted small mb-2">Loading linked courses…</p>
+                } @else if (!deptLinkedCourses().length) {
+                  <p class="form-text small text-muted mb-2">No courses linked to this department yet.</p>
+                } @else {
+                  <select
+                    id="dash-dept-rm-crs"
+                    class="form-select form-select-sm dept-multi-select"
+                    multiple
+                    size="6"
+                    [formControl]="deptRemoveCourseIds"
+                  >
+                    @for (c of deptLinkedCourses(); track c.crsId) {
+                      <option [ngValue]="c.crsId">{{ c.crsName }} (#{{ c.crsId }})</option>
+                    }
+                  </select>
+                }
+                <button
+                  type="button"
+                  class="btn btn-outline-danger btn-sm mt-2"
+                  [disabled]="
+                    busy() ||
+                    deptId.value == null ||
+                    deptCoursesLoading() ||
+                    !deptLinkedCourses().length
+                  "
+                  (click)="applyDeptRemoveCourses()"
+                >
+                  Remove selected courses
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white py-2 fw-semibold small text-uppercase text-secondary">
+            Student ↔ courses
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label" for="dash-st">Student</label>
+              <select id="dash-st" class="form-select form-select-sm" [formControl]="studentId">
+                <option [ngValue]="null">Choose a student…</option>
+                @for (s of students(); track s.stId) {
+                  <option [ngValue]="s.stId">{{ s.stFname }} {{ s.stLname }} (#{{ s.stId }})</option>
+                }
+              </select>
+            </div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label small" for="dash-st-add-crs">Enroll student in courses</label>
+                <select
+                  id="dash-st-add-crs"
+                  class="form-select form-select-sm dept-multi-select"
+                  multiple
+                  size="6"
+                  [formControl]="studentAddCourseIds"
+                >
+                  @for (c of allCourses(); track c.crsId) {
+                    <option [ngValue]="c.crsId">{{ c.crsName }} (#{{ c.crsId }})</option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm mt-2"
+                  [disabled]="busy()"
+                  (click)="applyStudentAddCourses()"
+                >
+                  Enroll in selected
+                </button>
+              </div>
+              <div class="col-12">
+                <label class="form-label small" for="dash-st-rm-crs">Remove student from courses</label>
+                <select
+                  id="dash-st-rm-crs"
+                  class="form-select form-select-sm dept-multi-select"
+                  multiple
+                  size="6"
+                  [formControl]="studentRemoveCourseIds"
+                >
+                  @for (c of allCourses(); track c.crsId) {
+                    <option [ngValue]="c.crsId">{{ c.crsName }} (#{{ c.crsId }})</option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger btn-sm mt-2"
+                  [disabled]="busy()"
+                  (click)="applyStudentRemoveCourses()"
+                >
+                  Unenroll from selected
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

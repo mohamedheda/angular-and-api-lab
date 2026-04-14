@@ -1,0 +1,32 @@
+@use 'bootstrap/scss/bootstrap';
+
+body {
+  margin: 0;
+}
+
+/* Shared list pages: GET-all tables + action button groups */
+.data-list-page {
+  .data-table-card {
+    .table-responsive {
+      max-height: min(70vh, 560px);
+      overflow: auto;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  .table-actions {
+    width: 1%;
+    white-space: nowrap;
+    vertical-align: middle;
+
+    .btn-group .btn {
+      min-width: 2.75rem;
+    }
+  }
+}

@@ -1,0 +1,71 @@
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="'rm-crs-title-' + dept().deptId"
+  (click)="dismiss()"
+>
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5 mb-0" [id]="'rm-crs-title-' + dept().deptId">
+          Remove courses — {{ dept().deptName }}
+        </h2>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close"
+          [disabled]="busy()"
+          (click)="dismiss()"
+        ></button>
+      </div>
+      <div class="modal-body">
+        @if (errorMessages().length) {
+          <div class="alert alert-danger py-2 small" role="alert">
+            <ul class="mb-0 ps-3">
+              @for (msg of errorMessages(); track $index) {
+                <li>{{ msg }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @if (loading()) {
+          <p class="text-muted mb-0">Loading courses…</p>
+        } @else if (!courses().length) {
+          <p class="text-muted small mb-0">No courses are linked to this department yet.</p>
+        } @else {
+          <p class="form-text small">
+            Choose courses to unlink from this department. Use Ctrl/Cmd + click for multiple.
+          </p>
+          <label class="form-label small" [attr.for]="'rm-crs-select-' + dept().deptId">Linked courses</label>
+          <select
+            [id]="'rm-crs-select-' + dept().deptId"
+            class="form-select form-select-sm dept-multi-select"
+            multiple
+            size="10"
+            [formControl]="selectedIds"
+          >
+            @for (c of courses(); track c.crsId) {
+              <option [ngValue]="c.crsId">{{ c.crsName }} (#{{ c.crsId }})</option>
+            }
+          </select>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="busy()" (click)="dismiss()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger btn-sm"
+          [disabled]="busy() || loading() || !courses().length"
+          (click)="submit()"
+        >
+          Remove from department
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"></div>
